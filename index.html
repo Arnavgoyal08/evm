@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>School EVM Voting</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --navy:#0b1d3a; --navy2:#17305e;
+  --gold:#d4930a; --gold-l:#f5c842;
+  --j:#1a5fb4; --j-bg:#ddeeff; --j-mid:#e8f3ff;
+  --s:#6a2fa0; --s-bg:#ede4f8; --s-mid:#f5effc;
+  --h:#0a7e56; --h-bg:#d9f2e8; --h-mid:#eafaf3;
+  --green:#16a34a; --red:#dc2626;
+  --bg:#edf0f6; --card:#fff;
+  --border:#d6dcea; --txt:#0b1d3a; --muted:#6b7b99;
+  /* House accent colours */
+  --chenab:#0369a1; --jhelum:#0f766e; --ravi:#b91c1c;
+  --yamuna:#15803d; --ganges:#b45309; --satluj:#7c3aed;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt)}
+button{cursor:pointer;border:none;font-family:inherit;touch-action:manipulation}
+
+/* ── SCREENS ── */
+.screen{display:none;min-height:100vh}
+.screen.active{display:block}
+.dark-full{display:none;min-height:100vh;background:var(--navy);
+  flex-direction:column;align-items:center;justify-content:center;
+  padding:32px 24px 44px;gap:0}
+.dark-full.active{display:flex}
+
+/* ── BRAND ── */
+.brand{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:32px}
+.emblem{width:74px;height:74px;border-radius:20px;
+  background:linear-gradient(135deg,var(--gold),var(--gold-l));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 36px rgba(212,147,10,.4)}
+.emblem svg{width:38px;height:38px;fill:var(--navy)}
+.brand-name{font-family:'Playfair Display',serif;font-size:30px;font-weight:800;
+  color:#fff;letter-spacing:-.6px;text-align:center}
+.brand-sub{font-size:14px;color:rgba(255,255,255,.48);font-weight:500;text-align:center}
+
+/* ── CLASS SCREEN ── */
+.cls-card{width:100%;max-width:660px;background:rgba(255,255,255,.055);
+  border:1px solid rgba(255,255,255,.1);border-radius:28px;padding:28px 24px}
+.sec-hdr{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sec-pip{width:9px;height:9px;border-radius:50%}
+.sec-lbl{font-size:12px;font-weight:700;letter-spacing:1.3px;
+  text-transform:uppercase;color:rgba(255,255,255,.58)}
+.cls-row{display:flex;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.cls-btn{flex:1;min-width:70px;height:88px;border-radius:18px;
+  border:2px solid rgba(255,255,255,.12);font-size:30px;font-weight:800;
+  color:#fff;transition:transform .09s,opacity .12s}
+.cls-btn.j{background:var(--j)}.cls-btn.s{background:var(--s)}
+.cls-btn:active{transform:scale(.90);opacity:.78}
+.dark-divider{height:1px;background:rgba(255,255,255,.08);margin:20px 0}
+.admin-link{width:100%;max-width:660px;margin-top:18px;height:48px;border-radius:14px;
+  background:transparent;border:1px solid rgba(255,255,255,.13);
+  color:rgba(255,255,255,.35);font-size:13px;font-weight:600;
+  transition:border-color .2s,color .2s}
+.admin-link:hover{border-color:rgba(255,255,255,.3);color:rgba(255,255,255,.6)}
+
+/* ── HOUSE SCREEN ── */
+.house-prompt{font-family:'Playfair Display',serif;font-size:26px;font-weight:800;
+  color:#fff;text-align:center;margin-bottom:6px;letter-spacing:-.4px}
+.house-prompt-sub{font-size:14px;color:rgba(255,255,255,.48);text-align:center;margin-bottom:28px}
+.house-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+  width:100%;max-width:580px}
+@media(max-width:500px){.house-grid{grid-template-columns:repeat(2,1fr)}}
+.hse-btn{height:104px;border-radius:22px;border:2px solid rgba(255,255,255,.15);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:7px;padding:12px 8px;transition:transform .09s,opacity .12s}
+.hse-btn:active{transform:scale(.91);opacity:.8}
+.hse-btn .hse-icon{font-size:26px;line-height:1}
+.hse-btn .hse-name{font-size:16px;font-weight:800;color:#fff;letter-spacing:.2px}
+.hse-btn .hse-word{font-size:10px;font-weight:600;color:rgba(255,255,255,.5);
+  letter-spacing:.7px;text-transform:uppercase}
+.hse-chenab{background:rgba(3,105,161,.5);border-color:rgba(3,105,161,.65)}
+.hse-jhelum{background:rgba(15,118,110,.5);border-color:rgba(15,118,110,.65)}
+.hse-ravi{background:rgba(185,28,28,.5);border-color:rgba(185,28,28,.65)}
+.hse-yamuna{background:rgba(21,128,61,.5);border-color:rgba(21,128,61,.65)}
+.hse-ganges{background:rgba(180,83,9,.5);border-color:rgba(180,83,9,.65)}
+.hse-satluj{background:rgba(124,58,237,.5);border-color:rgba(124,58,237,.65)}
+.house-back-btn{margin-top:20px;height:44px;padding:0 28px;border-radius:14px;
+  background:transparent;border:1px solid rgba(255,255,255,.18);
+  color:rgba(255,255,255,.55);font-size:14px;font-weight:600;
+  transition:border-color .2s,color .2s}
+.house-back-btn:hover{border-color:rgba(255,255,255,.4);color:#fff}
+
+/* ── VOTE SCREEN ── */
+#voteScreen{background:var(--bg);padding:18px 20px 44px}
+.v-wrap{max-width:1080px;margin:0 auto}
+.v-topbar{display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:14px;gap:12px;flex-wrap:wrap}
+.tags{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vtag{height:34px;padding:0 14px;border-radius:30px;font-size:13px;
+  font-weight:700;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.vtag.j{background:var(--j-bg);color:var(--j)}
+.vtag.s{background:var(--s-bg);color:var(--s)}
+.vtag.h{background:var(--h-bg);color:var(--h)}
+.vtag.house{color:#fff;font-size:12px}
+.vtag.house.chenab{background:var(--chenab)}
+.vtag.house.jhelum{background:var(--jhelum)}
+.vtag.house.ravi  {background:var(--ravi)}
+.vtag.house.yamuna{background:var(--yamuna)}
+.vtag.house.ganges{background:var(--ganges)}
+.vtag.house.satluj{background:var(--satluj)}
+.chg-btn{height:34px;padding:0 14px;border-radius:30px;background:transparent;
+  border:1.5px solid var(--border);color:var(--muted);font-size:13px;font-weight:600}
+
+/* step bar */
+.steps-bar{display:flex;gap:6px;margin-bottom:16px}
+.step-seg{flex:1;height:5px;border-radius:3px;background:var(--border);transition:background .3s}
+.step-seg.past{background:#94a3b8}
+.step-seg.now.j{background:var(--j)}
+.step-seg.now.s{background:var(--s)}
+.step-seg.now.h{background:var(--h)}
+
+/* EVM card */
+.evm-card{background:var(--card);border-radius:24px;
+  box-shadow:0 2px 18px rgba(11,29,58,.08);overflow:hidden;margin-bottom:14px}
+.evm-hdr{display:flex;align-items:center;gap:16px;padding:18px 28px 16px;
+  border-bottom:1.5px solid #edf0f6}
+.evm-ico{width:50px;height:50px;border-radius:14px;display:flex;align-items:center;
+  justify-content:center;font-family:'Playfair Display',serif;
+  font-size:20px;font-weight:800;flex-shrink:0}
+.evm-ico.j{background:var(--j-bg);color:var(--j)}
+.evm-ico.s{background:var(--s-bg);color:var(--s)}
+.evm-ico.h{background:var(--h-bg);color:var(--h)}
+.evm-hdr-txt{flex:1}
+.evm-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;letter-spacing:-.3px}
+.evm-sub{font-size:13px;color:var(--muted);margin-top:2px;font-weight:500}
+.step-ctr{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+
+/* house highlight inside ballot */
+.house-banner{display:flex;align-items:center;gap:10px;
+  margin:10px 20px 2px;padding:10px 16px;border-radius:14px;
+  border:2px solid;font-size:13px;font-weight:700}
+.house-banner .hb-pip{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+/* Landscape 2-col ballot */
+.ballot-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:6px 16px 12px}
+@media(max-width:720px){.ballot-grid{grid-template-columns:1fr}}
+.ballot-grid.full{grid-template-columns:1fr}
+.b-item{padding:10px 12px;border-bottom:1px solid #f0f3f8;display:flex;align-items:center}
+.b-item:nth-child(odd):not(.ballot-grid.full .b-item){border-right:1px solid #f0f3f8}
+.ballot-grid:not(.full) .b-item:nth-child(odd){border-right:1px solid #f0f3f8}
+@media(max-width:720px){.ballot-grid:not(.full) .b-item:nth-child(odd){border-right:none}}
+.b-item.locked .cat-name,.b-item.locked .cat-num{opacity:.42}
+.cat-side{min-width:148px;max-width:148px;padding-right:14px}
+.cat-num{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.cat-name{font-size:13px;font-weight:700;color:var(--txt);line-height:1.3}
+.cands{display:flex;gap:8px;flex:1}
+.c-btn{flex:1;height:74px;border-radius:14px;border:2px solid var(--border);
+  background:#f8f9fc;color:var(--txt);font-size:12px;font-weight:600;line-height:1.3;padding:6px 4px;
+  transition:transform .08s,background .1s,border-color .1s,color .1s,box-shadow .1s}
+.c-btn:hover:not(:disabled){background:#eef2f8;border-color:#bbc5da}
+.c-btn:active:not(:disabled){transform:scale(.91)}
+.c-btn:disabled{opacity:.28;cursor:not-allowed}
+.c-btn.voted.j{background:var(--j-mid);border-color:var(--j);color:var(--j);font-weight:800;box-shadow:0 0 0 3px rgba(26,95,180,.14)}
+.c-btn.voted.s{background:var(--s-mid);border-color:var(--s);color:var(--s);font-weight:800;box-shadow:0 0 0 3px rgba(106,47,160,.14)}
+.c-btn.voted.h{background:var(--h-mid);border-color:var(--h);color:var(--h);font-weight:800;box-shadow:0 0 0 3px rgba(10,126,86,.14)}
+.c-tick{font-size:13px;display:block;margin-top:2px}
+
+/* house-only step (2 rows) — bigger buttons */
+.ballot-grid.full .c-btn{height:90px;font-size:13px}
+.ballot-grid.full .cat-name{font-size:14px}
+
+/* footer */
+.vote-ftr{background:var(--card);border-radius:20px;
+  box-shadow:0 2px 18px rgba(11,29,58,.07);
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;flex-wrap:wrap;padding:16px 24px 18px}
+.prog-block{display:flex;flex-direction:column;gap:6px}
+.prog-lbl{font-size:13px;font-weight:600;color:var(--muted)}
+.prog-track{width:180px;height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width .35s}
+.prog-fill.j{background:var(--j)}.prog-fill.s{background:var(--s)}.prog-fill.h{background:var(--h)}
+.ftr-btns{display:flex;gap:10px}
+.btn-back{height:56px;padding:0 24px;border-radius:15px;border:2px solid var(--border);
+  background:transparent;color:var(--muted);font-size:15px;font-weight:700;
+  transition:border-color .15s,color .15s}
+.btn-back:hover{border-color:#94a3b8;color:var(--txt)}
+.btn-next{height:56px;padding:0 34px;border-radius:15px;font-size:15px;font-weight:800;
+  color:#fff;letter-spacing:.2px;transition:transform .08s,box-shadow .1s}
+.btn-next.j{background:var(--j);box-shadow:0 4px 18px rgba(26,95,180,.38)}
+.btn-next.s{background:var(--s);box-shadow:0 4px 18px rgba(106,47,160,.32)}
+.btn-next.h{background:var(--h);box-shadow:0 4px 18px rgba(10,126,86,.32)}
+.btn-next.done{background:var(--navy);box-shadow:0 4px 18px rgba(11,29,58,.35)}
+.btn-next:active{transform:scale(.95)}
+
+/* ── ADMIN SCREEN ── */
+#adminScreen{background:var(--bg);padding:24px 20px 48px}
+.adm-wrap{max-width:1060px;margin:0 auto}
+.adm-top{display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:22px;gap:14px;flex-wrap:wrap}
+.adm-h1{font-family:'Playfair Display',serif;font-size:28px;font-weight:800}
+.adm-acts{display:flex;gap:8px;flex-wrap:wrap}
+.ab{height:42px;padding:0 18px;border-radius:11px;
+  border:1.5px solid var(--border);background:var(--card);
+  color:var(--txt);font-size:13px;font-weight:700;transition:border-color .15s}
+.ab:hover{border-color:#94a3b8}
+.ab.red{border-color:#fca5a5;color:var(--red)}.ab.red:hover{border-color:var(--red)}
+.res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:800px){.res-grid{grid-template-columns:1fr}}
+.rc{background:var(--card);border-radius:20px;padding:18px;
+  box-shadow:0 2px 12px rgba(11,29,58,.06);overflow:hidden}
+.rc-hdr{display:flex;align-items:center;gap:10px;margin-bottom:14px;
+  padding-bottom:12px;border-bottom:1.5px solid #f0f3f8}
+.rc-dot{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+.rc-dot.j{background:var(--j)}.rc-dot.s{background:var(--s)}.rc-dot.h{background:var(--h)}
+.rc-t{font-size:15px;font-weight:800}
+.rt{width:100%;border-collapse:collapse;font-size:12px}
+.rt thead th{background:#f4f6fb;padding:7px 9px;font-size:10px;letter-spacing:.6px;
+  text-transform:uppercase;color:var(--muted);font-weight:700;
+  border-bottom:1.5px solid var(--border);text-align:left}
+.rt thead th:not(:first-child){text-align:right}
+.rt tbody td{padding:8px 9px;border-bottom:1px solid #f0f3f8;font-size:12px}
+.rt tbody td:not(:first-child){text-align:right;font-weight:700;font-size:13px}
+.rt tbody tr.win td{background:#f0fdf6}
+.rt tbody tr.win td:last-child{color:var(--green);font-weight:800}
+.rt tfoot td{background:#f4f6fb;font-weight:800;font-size:12px;
+  padding:8px 9px;border-top:2px solid var(--border)}
+.rt tfoot td:not(:first-child){text-align:right}
+.adm-note{text-align:center;color:var(--red);font-size:13px;font-weight:700;
+  margin-top:18px;padding:13px;background:#fff7f7;
+  border-radius:12px;border:1px solid #fecaca}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:28px;left:50%;
+  transform:translateX(-50%) translateY(90px);
+  padding:13px 28px;border-radius:50px;font-weight:700;font-size:14px;color:#fff;
+  opacity:0;transition:opacity .22s,transform .22s;z-index:9999;pointer-events:none;
+  white-space:nowrap;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.g{background:#16a34a}
+#toast.j{background:var(--j)}
+#toast.s{background:var(--s)}
+#toast.h{background:var(--h)}
+#toast.n{background:var(--navy)}
+</style>
+</head>
+<body>
+
+<!-- ════ CLASS SCREEN ════ -->
+<div id="classScreen" class="dark-full screen active">
+  <div class="brand">
+    <div class="emblem">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5L12 5l9 5.5V21a1 1 0 01-1 1H4a1 1 0 01-1-1V10.5z"/><rect x="8.5" y="13" width="7" height="9" rx="1" fill="rgba(255,255,255,.28)"/></svg>
+    </div>
+    <div class="brand-name">School Elections 2025</div>
+    <div class="brand-sub">Select your class to begin voting</div>
+  </div>
+  <div class="cls-card">
+    <div class="sec-hdr">
+      <div class="sec-pip" style="background:#5ea7f5"></div>
+      <div class="sec-lbl">Junior Wing — Class 4 &amp; 5</div>
+    </div>
+    <div class="cls-row" id="jrRow"></div>
+    <div class="dark-divider"></div>
+    <div class="sec-hdr">
+      <div class="sec-pip" style="background:#c084fc"></div>
+      <div class="sec-lbl">Senior Wing — Class 6 to 12</div>
+    </div>
+    <div class="cls-row" id="srRow"></div>
+  </div>
+  <button class="admin-link" id="adminOpenBtn">⚙&nbsp; Admin Panel</button>
+</div>
+
+<!-- ════ HOUSE SCREEN ════ -->
+<div id="houseScreen" class="dark-full screen">
+  <div class="brand" style="margin-bottom:0">
+    <div class="house-prompt">Which house are you in?</div>
+    <div class="house-prompt-sub">You will vote for your house's Head &amp; Vice Head only</div>
+  </div>
+  <div class="house-grid" id="houseGrid"></div>
+  <button class="house-back-btn" id="houseBackBtn">← Back</button>
+</div>
+
+<!-- ════ VOTE SCREEN ════ -->
+<div id="voteScreen" class="screen">
+  <div class="v-wrap">
+    <div class="v-topbar">
+      <div class="tags">
+        <span class="vtag" id="clsTagEl">Class 5</span>
+        <span class="vtag house" id="houseTagEl" style="display:none"></span>
+      </div>
+      <button class="chg-btn" id="chgClsBtn">Change Class</button>
+    </div>
+    <div class="steps-bar" id="stepsBar"></div>
+    <div class="evm-card">
+      <div class="evm-hdr">
+        <div class="evm-ico" id="evmIcoEl">J</div>
+        <div class="evm-hdr-txt">
+          <div class="evm-title" id="evmTitleEl">Junior EVM</div>
+          <div class="evm-sub"   id="evmSubEl">Tap one candidate per row</div>
+        </div>
+        <div class="step-ctr" id="stepCtrEl">Step 1 of 1</div>
+      </div>
+      <div id="houseBanner" class="house-banner" style="display:none">
+        <div class="hb-pip" id="hbPip"></div>
+        <span id="hbText">Voting for Chenab House only</span>
+      </div>
+      <div class="ballot-grid" id="ballotGrid"></div>
+    </div>
+    <div class="vote-ftr">
+      <div class="prog-block">
+        <div class="prog-lbl" id="progLbl">0 of 7 voted</div>
+        <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+      </div>
+      <div class="ftr-btns">
+        <button class="btn-back" id="backBtn">Back</button>
+        <button class="btn-next j" id="nextBtn">Next →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ ADMIN SCREEN ════ -->
+<div id="adminScreen" class="screen">
+  <div class="adm-wrap">
+    <div class="adm-top">
+      <div class="adm-h1">Results Dashboard</div>
+      <div class="adm-acts">
+        <button class="ab" id="admBackBtn">← Back</button>
+        <button class="ab" id="exportBtn">Export CSV</button>
+        <button class="ab red" id="resetBtn">Reset All Votes</button>
+      </div>
+    </div>
+    <div class="res-grid" id="resGrid"></div>
+    <div class="adm-note">⚠ Do not leave this panel open while students are voting.</div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+
+/* ═══════════════════════════════════════════════
+   CONSTANTS
+═══════════════════════════════════════════════ */
+const ADMIN_HASH   = btoa('admin123');
+const TALLY_KEY    = 'evm2025_tallies';
+const SESSION_KEY  = 'evm2025_session';
+
+/* ═══════════════════════════════════════════════
+   HOUSE DEFINITIONS
+═══════════════════════════════════════════════ */
+const HOUSE_DEFS = [
+  {name:'Chenab', emoji:'🌊', cls:'chenab', color:'var(--chenab)'},
+  {name:'Jhelum', emoji:'💧', cls:'jhelum', color:'var(--jhelum)'},
+  {name:'Ravi',   emoji:'🏞',  cls:'ravi',   color:'var(--ravi)'},
+  {name:'Yamuna', emoji:'🌿', cls:'yamuna', color:'var(--yamuna)'},
+  {name:'Ganges', emoji:'✨', cls:'ganges', color:'var(--ganges)'},
+  {name:'Satluj', emoji:'🪨', cls:'satluj', color:'var(--satluj)'},
+];
+// Map each house name → {from,to} indices in houses EVM categories
+const HOUSE_IDX = {
+  Chenab:{from:0,to:1}, Jhelum:{from:2,to:3},
+  Ravi:  {from:4,to:5}, Yamuna:{from:6,to:7},
+  Ganges:{from:8,to:9}, Satluj:{from:10,to:11},
+};
+
+/* ═══════════════════════════════════════════════
+   EVM DATA
+═══════════════════════════════════════════════ */
+const EVMS = {
+  junior:{title:'Junior EVM', icon:'J', theme:'j', categories:[
+    {name:'Jr. Head Boy',         c:3},
+    {name:'Jr. Head Girl',        c:3},
+    {name:'Jr. Vice Head Boy',    c:3},
+    {name:'Jr. Vice Head Girl',   c:3},
+    {name:'Sports Captain',       c:3},
+    {name:'Sports Vice Captain',  c:3},
+    {name:'Jr. Nature Club',      c:3},
+  ]},
+  senior:{title:'Senior EVM', icon:'S', theme:'s', categories:[
+    {name:'Head Boy',                c:3},
+    {name:'Vice Head Boy',           c:3},
+    {name:'Head Girl',               c:3},
+    {name:'Vice Head Girl',          c:3},
+    {name:'Sports Head',             c:3},
+    {name:'Sports Vice',             c:3},
+    {name:'Cultural Head',           c:3},
+    {name:'Cultural Vice',           c:3},
+    {name:'Community Outreach Head', c:3},
+    {name:'Community Outreach Vice', c:3},
+    {name:'Eco Club Head',           c:3},
+    {name:'Eco Club Vice',           c:3},
+    {name:'Discipline Head',         c:2},
+    {name:'Discipline Vice',         c:2},
+    {name:'IT Head',                 c:3},
+    {name:'IT Vice',                 c:3},
+  ]},
+  houses:{title:'Houses EVM', icon:'H', theme:'h', categories:[
+    {name:'Chenab Head',      c:2, house:'Chenab'},
+    {name:'Chenab Vice Head', c:3, house:'Chenab'},
+    {name:'Jhelum Head',      c:3, house:'Jhelum'},
+    {name:'Jhelum Vice Head', c:3, house:'Jhelum'},
+    {name:'Ravi Head',        c:3, house:'Ravi'},
+    {name:'Ravi Vice Head',   c:3, house:'Ravi'},
+    {name:'Yamuna Head',      c:3, house:'Yamuna'},
+    {name:'Yamuna Vice Head', c:3, house:'Yamuna'},
+    {name:'Ganges Head',      c:3, house:'Ganges'},
+    {name:'Ganges Vice Head', c:3, house:'Ganges'},
+    {name:'Satluj Head',      c:3, house:'Satluj'},
+    {name:'Satluj Vice Head', c:3, house:'Satluj'},
+  ]},
+};
+
+/* ═══════════════════════════════════════════════
+   STEP PLAN BUILDER
+   For junior: 1 step.
+   For senior: 2 senior steps + 1 house step.
+═══════════════════════════════════════════════ */
+function buildSteps(cls, house){
+  if(cls <= 5) return [
+    {key:'junior', label:'All 7 Junior categories', from:0, to:6, isHouse:false},
+  ];
+  const hi = HOUSE_IDX[house];
+  return [
+    {key:'senior', label:'Part 1 — Head, Sports & Cultural',          from:0,      to:7,      isHouse:false},
+    {key:'senior', label:'Part 2 — Community, Eco, Discipline & IT',  from:8,      to:15,     isHouse:false},
+    {key:'houses', label:house+' House — Head & Vice Head',           from:hi.from, to:hi.to,  isHouse:true, house},
+  ];
+}
+
+/* ═══════════════════════════════════════════════
+   PERSISTENT TALLIES  (localStorage)
+═══════════════════════════════════════════════ */
+function emptyTallies(){
+  const t={};
+  Object.keys(EVMS).forEach(k=>{
+    t[k]={};
+    EVMS[k].categories.forEach((cat,i)=>{ t[k][i]=Array(cat.c).fill(0); });
+  });
+  return t;
+}
+
+function loadTallies(){
+  try{
+    const raw=localStorage.getItem(TALLY_KEY);
+    if(!raw) return emptyTallies();
+    const parsed=JSON.parse(raw);
+    if(!parsed||!parsed.tallies) return emptyTallies();
+    // Validate structure matches current EVM definition
+    const t=emptyTallies();
+    Object.keys(EVMS).forEach(k=>{
+      EVMS[k].categories.forEach((cat,i)=>{
+        const stored=parsed.tallies[k]&&parsed.tallies[k][i];
+        if(Array.isArray(stored)&&stored.length===cat.c){
+          t[k][i]=stored.map(v=>Number.isFinite(v)&&v>=0?v:0);
+        }
+      });
+    });
+    return t;
+  }catch(e){
+    console.error('loadTallies error',e);
+    return emptyTallies();
+  }
+}
+
+function saveTallies(){
+  try{
+    localStorage.setItem(TALLY_KEY,JSON.stringify({v:1,ts:Date.now(),tallies}));
+  }catch(e){
+    console.error('saveTallies error',e);
+    showToast('⚠ Storage failed — votes may not persist','n');
+  }
+}
+
+/* ── Single source of truth for tallies ── */
+const tallies = loadTallies();
+
+/* ═══════════════════════════════════════════════
+   SESSION  (in-progress voter — survives reload)
+═══════════════════════════════════════════════ */
+function emptySession(){
+  const s={};
+  Object.keys(EVMS).forEach(k=>{
+    s[k]={};
+    EVMS[k].categories.forEach((_,i)=>{ s[k][i]=null; });
+  });
+  return s;
+}
+
+/* Mutable session state */
+let currentCls  = null;
+let currentHouse= null;
+let steps       = [];
+let si          = 0;
+let sess        = emptySession();
+
+function saveSession(){
+  try{
+    localStorage.setItem(SESSION_KEY,JSON.stringify({
+      v:1, currentCls, currentHouse, si,
+      steps, sess
+    }));
+  }catch(e){ console.error('saveSession',e); }
+}
+
+function clearSession(){
+  localStorage.removeItem(SESSION_KEY);
+  sess        = emptySession();
+  currentCls  = null;
+  currentHouse= null;
+  steps       = [];
+  si          = 0;
+}
+
+function tryRestoreSession(){
+  try{
+    const raw=localStorage.getItem(SESSION_KEY);
+    if(!raw) return false;
+    const p=JSON.parse(raw);
+    if(!p||!p.currentCls||!p.sess) return false;
+    currentCls   = p.currentCls;
+    currentHouse = p.currentHouse||null;
+    si           = p.si||0;
+    steps        = p.steps||[];
+    // Merge stored session choices back into sess
+    Object.keys(EVMS).forEach(k=>{
+      EVMS[k].categories.forEach((_,i)=>{
+        const v=p.sess&&p.sess[k]!=null?p.sess[k][i]:null;
+        sess[k][i]=(typeof v==='number')?v:null;
+      });
+    });
+    return true;
+  }catch(e){
+    console.error('restoreSession',e);
+    return false;
+  }
+}
+
+function commitVotes(){
+  const keys=currentCls<=5?['junior']:['senior','houses'];
+  keys.forEach(k=>{
+    EVMS[k].categories.forEach((_,i)=>{
+      const c=sess[k][i];
+      if(c!==null) tallies[k][i][c]++;
+    });
+  });
+  saveTallies();
+  clearSession();
+}
+
+/* ═══════════════════════════════════════════════
+   UI UTILITIES
+═══════════════════════════════════════════════ */
+let toastTimer=null;
+function showToast(msg,type='g'){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.className='show '+type;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.className='',2200);
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* ═══════════════════════════════════════════════
+   BUILD CLASS BUTTONS
+═══════════════════════════════════════════════ */
+(function(){
+  function mk(n,th){
+    const b=document.createElement('button');
+    b.className='cls-btn '+th; b.textContent=n;
+    b.onclick=()=>pickClass(n); return b;
+  }
+  const jr=document.getElementById('jrRow');
+  const sr=document.getElementById('srRow');
+  [4,5].forEach(n=>jr.appendChild(mk(n,'j')));
+  [6,7,8,9,10,11,12].forEach(n=>sr.appendChild(mk(n,'s')));
+})();
+
+function pickClass(cls){
+  currentCls=cls;
+  sess=emptySession(); currentHouse=null;
+  if(cls<=5){
+    steps=buildSteps(cls,null); si=0;
+    saveSession(); renderStep(); showScreen('voteScreen');
+  } else {
+    // Show house picker before starting
+    showScreen('houseScreen');
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   BUILD HOUSE BUTTONS
+═══════════════════════════════════════════════ */
+(function(){
+  const grid=document.getElementById('houseGrid');
+  HOUSE_DEFS.forEach(h=>{
+    const b=document.createElement('button');
+    b.className='hse-btn hse-'+h.cls;
+    b.innerHTML=`<span class="hse-icon">${h.emoji}</span>
+      <span class="hse-name">${h.name}</span>
+      <span class="hse-word">House</span>`;
+    b.onclick=()=>pickHouse(h);
+    grid.appendChild(b);
+  });
+})();
+
+function pickHouse(h){
+  currentHouse=h.name;
+  steps=buildSteps(currentCls,h.name); si=0;
+  saveSession(); renderStep(); showScreen('voteScreen');
+}
+
+document.getElementById('houseBackBtn').onclick=()=>{
+  // Back from house picker → back to class screen
+  currentCls=null; currentHouse=null;
+  showScreen('classScreen');
+};
+
+/* ═══════════════════════════════════════════════
+   RENDER STEP
+═══════════════════════════════════════════════ */
+function renderStep(){
+  if(!steps.length){ showScreen('classScreen'); return; }
+  const step=steps[si];
+  const evm=EVMS[step.key];
+  const th=evm.theme;
+  const total=steps.length;
+
+  /* ── Class + house tags ── */
+  const clsTag=document.getElementById('clsTagEl');
+  clsTag.textContent='Class '+currentCls;
+  clsTag.className='vtag '+(currentCls<=5?'j':'s');
+
+  const houseTag=document.getElementById('houseTagEl');
+  if(currentHouse){
+    const hd=HOUSE_DEFS.find(h=>h.name===currentHouse);
+    houseTag.textContent=hd.emoji+' '+currentHouse;
+    houseTag.className='vtag house '+hd.cls;
+    houseTag.style.display='flex';
+  } else {
+    houseTag.style.display='none';
+  }
+
+  /* ── Step progress bar ── */
+  const bar=document.getElementById('stepsBar');
+  bar.innerHTML='';
+  steps.forEach((s,i)=>{
+    const seg=document.createElement('div');
+    const t=EVMS[s.key].theme;
+    seg.className='step-seg'+(i<si?' past':i===si?' now '+t:'');
+    bar.appendChild(seg);
+  });
+
+  /* ── EVM header ── */
+  const ico=document.getElementById('evmIcoEl');
+  ico.textContent=evm.icon; ico.className='evm-ico '+th;
+  document.getElementById('evmTitleEl').textContent=evm.title;
+  document.getElementById('evmSubEl').textContent=step.label+' · tap one per row';
+  document.getElementById('stepCtrEl').textContent='Step '+(si+1)+' of '+total;
+
+  /* ── House banner (shown only on house step) ── */
+  const banner=document.getElementById('houseBanner');
+  if(step.isHouse && currentHouse){
+    const hd=HOUSE_DEFS.find(h=>h.name===currentHouse);
+    banner.style.display='flex';
+    banner.style.borderColor=hd.color;
+    banner.style.background='transparent';
+    document.getElementById('hbPip').style.background=hd.color;
+    document.getElementById('hbText').textContent=
+      'Voting for '+currentHouse+' House representatives only';
+  } else {
+    banner.style.display='none';
+  }
+
+  /* ── Ballot grid ── */
+  const grid=document.getElementById('ballotGrid');
+  grid.innerHTML='';
+  const cats=evm.categories.slice(step.from,step.to+1);
+  const isHouseStep=(step.isHouse && cats.length<=2);
+  grid.className='ballot-grid'+(isHouseStep?' full':'');
+
+  // Pad to even for 2-col (skip for full/single-col)
+  const items=[...cats.map((cat,li)=>({cat,catIdx:step.from+li}))];
+  if(!isHouseStep && items.length%2!==0) items.push(null);
+
+  items.forEach(item=>{
+    const cell=document.createElement('div');
+    if(!item){ cell.className='b-item'; grid.appendChild(cell); return; }
+    const {cat,catIdx}=item;
+    const chosen=sess[step.key][catIdx];
+    cell.className='b-item'+(chosen!==null?' locked':'');
+
+    const cs=document.createElement('div');
+    cs.className='cat-side';
+    cs.innerHTML='<div class="cat-num">Category '+(catIdx+1)+'</div>'
+      +'<div class="cat-name">'+cat.name+'</div>';
+    cell.appendChild(cs);
+
+    const cands=document.createElement('div');
+    cands.className='cands';
+    for(let ci=0;ci<cat.c;ci++){
+      const btn=document.createElement('button');
+      const isVoted=chosen===ci;
+      btn.className='c-btn'+(isVoted?' voted '+th:'');
+      btn.innerHTML='Candidate '+(ci+1)+(isVoted?'<span class="c-tick">✓</span>':'');
+      btn.disabled=(chosen!==null && !isVoted);
+      // Capture loop vars
+      ((_ci,_idx,_name)=>{
+        btn.onclick=()=>{
+          sess[step.key][_idx]=_ci;
+          saveSession();
+          showToast('Candidate '+(_ci+1)+' voted for '+_name, th);
+          renderStep();
+        };
+      })(ci,catIdx,cat.name);
+      cands.appendChild(btn);
+    }
+    cell.appendChild(cands);
+    grid.appendChild(cell);
+  });
+
+  /* ── Progress ── */
+  let done=0;
+  cats.forEach((_,li)=>{ if(sess[step.key][step.from+li]!==null) done++; });
+  const total_cats=cats.length;
+  document.getElementById('progLbl').textContent=
+    done+' of '+total_cats+' voted'
+    +(done===total_cats?' — All done ✓':' — '+(total_cats-done)+' remaining');
+  const fill=document.getElementById('progFill');
+  fill.style.width=Math.round(done/total_cats*100)+'%';
+  fill.className='prog-fill '+th;
+
+  /* ── Footer buttons ── */
+  const nxt=document.getElementById('nextBtn');
+  const isLast=(si===steps.length-1);
+  nxt.className='btn-next '+(isLast?'done':th);
+  nxt.textContent=isLast?'✓ Done — Next Voter':'Next →';
+  document.getElementById('backBtn').textContent=si===0?'Change Class':'← Back';
+}
+
+/* ═══════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════ */
+document.getElementById('nextBtn').onclick=()=>{
+  if(si>=steps.length-1){
+    commitVotes();
+    showToast('Votes saved! Thank you 🎉','g');
+    showScreen('classScreen');
+  } else {
+    si++;
+    saveSession();
+    renderStep();
+  }
+};
+
+document.getElementById('backBtn').onclick=()=>{
+  if(si===0){
+    if(confirm('Go back?\nThis voter\'s votes on this page will be lost.')){
+      clearSession();
+      // Seniors go back to house picker; juniors to class screen
+      currentCls>5 ? showScreen('houseScreen') : showScreen('classScreen');
+    }
+  } else {
+    si--;
+    saveSession();
+    renderStep();
+  }
+};
+
+document.getElementById('chgClsBtn').onclick=()=>{
+  if(confirm('Change class?\nThis voter\'s votes will be cleared.')){
+    clearSession();
+    showScreen('classScreen');
+  }
+};
+
+/* ═══════════════════════════════════════════════
+   ADMIN
+═══════════════════════════════════════════════ */
+document.getElementById('adminOpenBtn').onclick=()=>{
+  const pw=prompt('Enter admin password:');
+  if(pw===null) return;
+  if(btoa(pw)!==ADMIN_HASH){ alert('Incorrect password.'); return; }
+  renderAdmin(); showScreen('adminScreen');
+};
+
+document.getElementById('admBackBtn').onclick=()=>showScreen('classScreen');
+
+document.getElementById('resetBtn').onclick=()=>{
+  if(!confirm('Reset ALL votes for ALL EVMs?\nThis cannot be undone.')) return;
+  Object.keys(EVMS).forEach(k=>{
+    EVMS[k].categories.forEach((cat,i)=>{ tallies[k][i]=Array(cat.c).fill(0); });
+  });
+  saveTallies();
+  clearSession();
+  renderAdmin();
+  showToast('All votes cleared.','n');
+};
+
+document.getElementById('exportBtn').onclick=()=>{
+  const rows=[['EVM','Category','Candidate 1','Votes','Candidate 2','Votes','Candidate 3','Votes','Winner']];
+  Object.keys(EVMS).forEach(k=>{
+    EVMS[k].categories.forEach((cat,i)=>{
+      const t=tallies[k][i];
+      const mx=Math.max(...t), wi=mx>0?t.indexOf(mx):-1;
+      const row=[EVMS[k].title,cat.name];
+      for(let ci=0;ci<3;ci++)
+        row.push(ci<cat.c?'Candidate '+(ci+1):'—', ci<cat.c?(t[ci]||0):'-');
+      row.push(wi>=0?'Candidate '+(wi+1):'—');
+      rows.push(row);
+    });
+  });
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='school-evm-results.csv';
+  a.click();
+};
+
+function renderAdmin(){
+  const grid=document.getElementById('resGrid');
+  grid.innerHTML='';
+  const dc={junior:'j',senior:'s',houses:'h'};
+  Object.keys(EVMS).forEach(k=>{
+    const evm=EVMS[k];
+    const card=document.createElement('div'); card.className='rc';
+    const hdr=document.createElement('div'); hdr.className='rc-hdr';
+    hdr.innerHTML='<div class="rc-dot '+dc[k]+'"></div><div class="rc-t">'+evm.title+'</div>';
+    const table=document.createElement('table'); table.className='rt';
+    const thead=document.createElement('thead');
+    thead.innerHTML='<tr><th>Category</th><th>C1</th><th>C2</th><th>C3</th><th>Winner</th><th>Total</th></tr>';
+    const tbody=document.createElement('tbody');
+    const tfoot=document.createElement('tfoot');
+    let grand=[0,0,0];
+    evm.categories.forEach((cat,i)=>{
+      const t=tallies[k][i]||Array(cat.c).fill(0);
+      for(let x=0;x<3;x++) grand[x]+=(t[x]||0);
+      const mx=Math.max(...t), wi=mx>0?t.indexOf(mx):-1;
+      const total=t.reduce((a,b)=>a+b,0);
+      const tr=document.createElement('tr');
+      if(wi>=0) tr.className='win';
+      tr.innerHTML='<td>'+cat.name+'</td>'
+        +'<td>'+(t[0]||0)+'</td>'
+        +'<td>'+(cat.c>=2?(t[1]||0):'—')+'</td>'
+        +'<td>'+(cat.c>=3?(t[2]||0):'—')+'</td>'
+        +'<td>'+(wi>=0?'C'+(wi+1):'—')+'</td>'
+        +'<td>'+total+'</td>';
+      tbody.appendChild(tr);
+    });
+    const gt=grand.reduce((a,b)=>a+b,0);
+    tfoot.innerHTML='<tr><td>Total</td><td>'+grand[0]+'</td><td>'+grand[1]+'</td><td>'+grand[2]+'</td><td>—</td><td>'+gt+'</td></tr>';
+    table.append(thead,tbody,tfoot);
+    card.append(hdr,table);
+    grid.appendChild(card);
+  });
+}
+
+/* ═══════════════════════════════════════════════
+   AUTO RESTORE ON LOAD
+═══════════════════════════════════════════════ */
+window.addEventListener('load',()=>{
+  const ok=tryRestoreSession();
+  if(ok && currentCls && steps.length){
+    if(confirm('An unfinished voting session was found.\nResume where you left off?')){
+      renderStep();
+      showScreen('voteScreen');
+      showToast('Session resumed','n');
+    } else {
+      clearSession();
+      showScreen('classScreen');
+    }
+  }
+});
+</script>
+</body>
+</html>
